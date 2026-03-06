@@ -10,7 +10,6 @@ use cargo_who::graph::{make_crate_id, CrateNode, DependencyGraph};
 use cargo_who::metadata;
 use cargo_who::sbom;
 
-
 /// Helper to build a realistic dependency graph simulating a workspace.
 #[allow(clippy::too_many_lines)]
 fn workspace_graph() -> DependencyGraph {

@@ -6,6 +6,9 @@ rust-version = "1.74"
 description = "A cargo subcommand to find which crates use a specific dependency"
 license = "MIT"
 readme = "README.md"
+repository = "https://github.com/psandana/cargo-who"
+keywords = ["cargo", "dependency", "sbom", "cli"]
+categories = ["command-line-utilities", "development-tools::cargo-plugins"]
 
 [[bin]]
 name = "cargo-who"

@@ -64,10 +64,7 @@ mod tests {
         ]);
         let CargoCli::Who(args) = cli;
         assert_eq!(args.dependency, "tokio");
-        assert_eq!(
-            args.manifest_path,
-            Some(PathBuf::from("/some/Cargo.toml"))
-        );
+        assert_eq!(args.manifest_path, Some(PathBuf::from("/some/Cargo.toml")));
     }
 
     #[test]

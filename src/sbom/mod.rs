@@ -30,9 +30,7 @@ const SBOM_FILE_NAMES: &[&str] = &[
 /// Returns `WhoError::NoSbomFound` if no SBOM files are detected.
 /// Returns `WhoError::SbomParse` if the file cannot be parsed.
 pub fn detect_and_parse(manifest_path: &Path) -> Result<DependencyGraph, WhoError> {
-    let project_dir = manifest_path
-        .parent()
-        .unwrap_or_else(|| Path::new("."));
+    let project_dir = manifest_path.parent().unwrap_or_else(|| Path::new("."));
 
     for file_name in SBOM_FILE_NAMES {
         let sbom_path = project_dir.join(file_name);
@@ -64,11 +62,7 @@ pub fn parse_sbom_content(content: &str) -> Result<DependencyGraph, WhoError> {
 
     if json.get("spdxVersion").is_some() {
         spdx::parse(content)
-    } else if json
-        .get("bomFormat")
-        .and_then(serde_json::Value::as_str)
-        == Some("CycloneDX")
-    {
+    } else if json.get("bomFormat").and_then(serde_json::Value::as_str) == Some("CycloneDX") {
         cyclonedx::parse(content)
     } else {
         Err(WhoError::SbomParse(

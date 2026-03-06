@@ -56,7 +56,12 @@ fn format_tree_node(node: &DepTree, output: &mut String, prefix: &str) {
 
         // Recursively format grandchildren
         for (j, grandchild) in child.children.iter().enumerate() {
-            format_subtree(grandchild, output, &next_prefix, j == child.children.len() - 1);
+            format_subtree(
+                grandchild,
+                output,
+                &next_prefix,
+                j == child.children.len() - 1,
+            );
         }
     }
 }
@@ -153,16 +158,8 @@ mod tests {
     #[test]
     fn test_format_multiple_trees() {
         let trees = vec![
-            make_root(
-                "app-a",
-                "1.0.0",
-                vec![make_target("serde", "1.0.188")],
-            ),
-            make_root(
-                "app-b",
-                "2.0.0",
-                vec![make_target("serde", "1.0.188")],
-            ),
+            make_root("app-a", "1.0.0", vec![make_target("serde", "1.0.188")]),
+            make_root("app-b", "2.0.0", vec![make_target("serde", "1.0.188")]),
         ];
 
         let output = format_trees(&trees, "serde");
@@ -177,11 +174,7 @@ mod tests {
             "0.1.0",
             vec![
                 make_target("serde", "1.0.188"),
-                make_node(
-                    "reqwest",
-                    "0.11.20",
-                    vec![make_target("serde", "1.0.188")],
-                ),
+                make_node("reqwest", "0.11.20", vec![make_target("serde", "1.0.188")]),
             ],
         )];
 
@@ -215,11 +208,7 @@ mod tests {
 
     #[test]
     fn test_format_header() {
-        let trees = vec![make_root(
-            "app",
-            "1.0.0",
-            vec![make_target("dep", "1.0.0")],
-        )];
+        let trees = vec![make_root("app", "1.0.0", vec![make_target("dep", "1.0.0")])];
 
         let output = format_trees(&trees, "dep");
         assert!(output.starts_with("Crates using 'dep':"));

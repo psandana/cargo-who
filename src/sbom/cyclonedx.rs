@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
 //! `CycloneDX` 1.4+ JSON format parser.
 //!
 //! Parses `CycloneDX` Software Bill of Materials documents to extract

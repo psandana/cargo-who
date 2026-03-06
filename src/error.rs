@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
 //! Error types for `cargo-who`.
 
 use thiserror::Error;

@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
 //! `cargo-who`: Find which crates use a specific dependency.
 
 use anyhow::Result;

@@ -1,0 +1,139 @@
+name: main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  testing:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # prep
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          enable-sccache: true
+          rust-toolchain: RUST_MSRV, RUST_NIGHTLY
+          cargo-tools: CARGO_NEXTEST_VERSION, CARGO_HACK_VERSION
+
+      # execute
+      - name: Build
+        run: cargo hack build --each-feature --workspace --verbose --locked --color always
+      - name: Tests
+        if: success() || failure()
+        run: cargo nextest run --verbose --workspace --all-features
+      - name: Docs
+        if: success() || failure()
+        env:
+          RUSTDOCFLAGS: "--cfg docsrs -D warnings"
+        run: cargo +${{ env.RUST_NIGHTLY }} doc --no-deps --verbose --workspace --all-features
+      - name: Doc Tests
+        if: success() || failure()
+        run: cargo test --doc --verbose --workspace --all-features
+
+  static-analysis:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # prep
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          enable-sccache: true
+          rust-toolchain: RUST_LATEST
+          rust-components: clippy, rustfmt
+          cargo-tools: CARGO_DENY_VERSION, CARGO_SORT_VERSION
+
+      # execute
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Source Format
+        if: success() || failure()
+        run: cargo fmt -- --check
+      - name: Cargo.toml Format
+        if: success() || failure()
+        run: cargo sort --check --grouped --workspace
+      - name: Dependency Validation
+        if: success() || failure()
+        run: cargo deny --all-features --workspace --color always check all
+
+  coverage:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # prep
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          enable-sccache: true
+          rust-toolchain: RUST_NIGHTLY
+          rust-components: llvm-tools-preview
+          cargo-tools: CARGO_LLVM_COV_VERSION
+
+      # execute
+      - name: Generate Coverage
+        run: cargo +${{ env.RUST_NIGHTLY }} llvm-cov --all-features --workspace --lcov --output-path lcov.info
+      - name: Upload Coverage to Codecov
+        uses: codecov/codecov-action@v5.5.2
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: lcov.info
+          fail_ci_if_error: true
+
+  pr-title:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Check PR Title
+        uses: amannn/action-semantic-pull-request@v6.1.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            build
+            chore
+            ci
+            doc
+            docs
+            feat
+            fix
+            perf
+            refactor
+            style
+            test
+
+  license-headers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+        with:
+          fetch-depth: 1
+      - name: Check License Headers
+        uses: viperproject/check-license-header@v2.0.3
+        with:
+          path: .
+          config: .github/license-check/config.json
+          strict: true

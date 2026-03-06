@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT License.
+
 //! Integration tests for the `cargo-who` binary.
 //!
 //! These tests exercise the full pipeline from CLI to output.

@@ -4,10 +4,7 @@
 
 #![allow(deprecated)]
 
-use std::io::Write;
-
 use assert_cmd::Command;
-use cargo_who::cli::WhoArgs;
 use cargo_who::display;
 use cargo_who::graph::{make_crate_id, CrateNode, DependencyGraph};
 use cargo_who::metadata;
@@ -194,19 +191,9 @@ fn test_full_pipeline_no_results() {
 
 #[test]
 fn test_run_function_no_match_output() {
-    let mut output = Vec::new();
-    let args = WhoArgs {
-        dependency: "serde".into(),
-        manifest_path: None,
-    };
-
-    // Test the display path for "no matches"
     let graph = DependencyGraph::new();
-    let trees = graph.find_users(&args.dependency);
+    let trees = graph.find_users("serde");
     assert!(trees.is_empty());
-    writeln!(output, "No workspace crates found using '{}'.", args.dependency).unwrap();
-    let result = String::from_utf8(output).unwrap();
-    assert!(result.contains("No workspace crates found"));
 }
 
 #[test]

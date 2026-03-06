@@ -12,10 +12,10 @@ pub mod graph;
 pub mod metadata;
 pub mod sbom;
 
-use std::io::Write;
 use std::path::Path;
 
 use anyhow::Result;
+use tracing::info;
 
 use cli::WhoArgs;
 use error::WhoError;
@@ -24,25 +24,24 @@ use graph::DependencyGraph;
 /// Run the `cargo-who` tool with the given arguments.
 ///
 /// Attempts SBOM detection first, falling back to `cargo metadata`.
-/// Writes the dependency tree to the provided writer.
+/// Outputs the dependency tree via tracing.
 ///
 /// # Errors
 ///
-/// Returns an error if both SBOM detection and `cargo metadata` fail,
-/// or if writing to the output fails.
-pub fn run(args: &WhoArgs, writer: &mut impl Write) -> Result<()> {
+/// Returns an error if both SBOM detection and `cargo metadata` fail.
+pub fn run(args: &WhoArgs) -> Result<()> {
     let manifest_path = args.manifest_path();
 
     let graph = resolve_graph(&manifest_path)?;
     let trees = graph.find_users(&args.dependency);
 
     if trees.is_empty() {
-        writeln!(writer, "No workspace crates found using '{}'.", args.dependency)?;
+        info!("No workspace crates found using '{}'.", args.dependency);
         return Ok(());
     }
 
     let output = display::format_trees(&trees, &args.dependency);
-    write!(writer, "{output}")?;
+    info!("{output}");
 
     Ok(())
 }
@@ -91,21 +90,13 @@ mod tests {
 
     #[test]
     fn test_run_with_matches() {
-        let mut output = Vec::new();
-        let args = WhoArgs {
-            dependency: "serde".into(),
-            manifest_path: Some(PathBuf::from("Cargo.toml")),
-        };
-
         let graph = build_test_graph();
-        let trees = graph.find_users(&args.dependency);
+        let trees = graph.find_users("serde");
         assert!(!trees.is_empty());
 
-        let formatted = display::format_trees(&trees, &args.dependency);
-        write!(output, "{formatted}").unwrap();
-        let result = String::from_utf8(output).unwrap();
-        assert!(result.contains("my-app"));
-        assert!(result.contains("serde"));
+        let formatted = display::format_trees(&trees, "serde");
+        assert!(formatted.contains("my-app"));
+        assert!(formatted.contains("serde"));
     }
 
     #[test]
@@ -117,35 +108,24 @@ mod tests {
 
     #[test]
     fn test_run_with_real_project_found() {
-        // Test the full run function with the real project manifest
         let args = WhoArgs {
             dependency: "serde".into(),
             manifest_path: Some(PathBuf::from("Cargo.toml")),
         };
 
-        let mut output = Vec::new();
-        let result = run(&args, &mut output);
+        let result = run(&args);
         assert!(result.is_ok());
-
-        let text = String::from_utf8(output).unwrap();
-        assert!(text.contains("Crates using 'serde':"));
-        assert!(text.contains("cargo-who"));
     }
 
     #[test]
     fn test_run_with_real_project_not_found() {
-        // Test the full run function searching for a non-existent dependency
         let args = WhoArgs {
             dependency: "this-crate-definitely-does-not-exist-xyz".into(),
             manifest_path: Some(PathBuf::from("Cargo.toml")),
         };
 
-        let mut output = Vec::new();
-        let result = run(&args, &mut output);
+        let result = run(&args);
         assert!(result.is_ok());
-
-        let text = String::from_utf8(output).unwrap();
-        assert!(text.contains("No workspace crates found"));
     }
 
     #[test]
@@ -194,14 +174,8 @@ mod tests {
             manifest_path: Some(manifest),
         };
 
-        let mut output = Vec::new();
-        let result = run(&args, &mut output);
+        let result = run(&args);
         assert!(result.is_ok());
-
-        let text = String::from_utf8(output).unwrap();
-        assert!(text.contains("test-app"));
-        assert!(text.contains("my-dep"));
-        assert!(text.contains("◀ target"));
     }
 
     #[test]
@@ -233,7 +207,6 @@ mod tests {
 
     #[test]
     fn test_resolve_graph_metadata_fallback() {
-        // With the real Cargo.toml (no SBOM files next to it), should fall back
         let graph = resolve_graph(Path::new("Cargo.toml")).unwrap();
         assert!(graph.node_count() > 0);
     }

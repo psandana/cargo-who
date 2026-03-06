@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! Build dependency graph from `cargo metadata`.
 //!
 //! Uses the `cargo_metadata` crate to run `cargo metadata` and parse

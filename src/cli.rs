@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! Command-line interface definitions for `cargo-who`.
 
 use std::path::PathBuf;

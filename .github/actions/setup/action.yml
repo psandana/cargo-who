@@ -1,6 +1,3 @@
-# Copyright (c) Microsoft Corporation.
-# Licensed under the MIT License.
-
 name: Setup Environment
 description: Configures tool versions, sets up caches, installs Rust and Cargo tools.
 

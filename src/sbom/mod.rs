@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! SBOM (Software Bill of Materials) detection and parsing.
 //!
 //! Supports auto-detection of SBOM files in the project directory

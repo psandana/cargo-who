@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! SPDX 2.3 JSON format parser.
 //!
 //! Parses SPDX Software Bill of Materials documents to extract

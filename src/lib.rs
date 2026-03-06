@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! Library for the `cargo-who` tool.
 //!
 //! Identifies which workspace crates depend on a given dependency,

@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! Dependency graph data structure and algorithms.
 //!
 //! Provides a directed graph of crate dependencies with algorithms

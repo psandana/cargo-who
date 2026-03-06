@@ -1,6 +1,3 @@
-// Copyright (c) Microsoft Corporation.
-// Licensed under the MIT License.
-
 //! Output formatting for dependency trees.
 //!
 //! Renders [`DepTree`] structures as human-readable tree diagrams

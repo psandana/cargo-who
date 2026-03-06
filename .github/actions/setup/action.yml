@@ -2,10 +2,6 @@ name: Setup Environment
 description: Configures tool versions, sets up caches, installs Rust and Cargo tools.
 
 inputs:
-  enable-sccache:
-    description: Enable sccache for build caching
-    required: false
-    default: 'false'
   rust-toolchain:
     description: Rust toolchain to install. Can be a version or environment variable names from constants.env (e.g., "RUST_MSRV" or "RUST_LATEST,RUST_NIGHTLY").
     required: false
@@ -75,19 +71,6 @@ runs:
           done
           echo "cargo_tools=$expanded" >> "$GITHUB_OUTPUT"
         fi
-
-    - name: Configure Sccache
-      if: inputs.enable-sccache == 'true'
-      shell: bash
-      run: |
-        echo "SCCACHE_GHA_ENABLED=true" >> "$GITHUB_ENV"
-        echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
-
-    - name: Start Sccache
-      if: inputs.enable-sccache == 'true'
-      uses: mozilla-actions/sccache-action@v0.0.9
-      with:
-        version: ${{ env.SCCACHE_VERSION }}
 
     - name: Install Rust
       if: inputs.rust-toolchain != ''

@@ -70,9 +70,7 @@ pub fn parse(content: &str) -> Result<DependencyGraph, WhoError> {
     let workspace_spdx_ids: HashSet<&str> = doc
         .relationships
         .iter()
-        .filter(|r| {
-            r.spdx_element_id == "SPDXRef-DOCUMENT" && r.relationship_type == "DESCRIBES"
-        })
+        .filter(|r| r.spdx_element_id == "SPDXRef-DOCUMENT" && r.relationship_type == "DESCRIBES")
         .map(|r| r.related_spdx_element.as_str())
         .collect();
 

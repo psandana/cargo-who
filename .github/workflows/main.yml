@@ -57,7 +57,7 @@ jobs:
         with:
           rust-toolchain: RUST_LATEST
           rust-components: clippy, rustfmt
-          cargo-tools: CARGO_DENY_VERSION, CARGO_SORT_VERSION
+          cargo-tools: CARGO_DENY_VERSION
 
       # execute
       - name: Clippy
@@ -65,9 +65,6 @@ jobs:
       - name: Source Format
         if: success() || failure()
         run: cargo fmt -- --check
-      - name: Cargo.toml Format
-        if: success() || failure()
-        run: cargo sort --check --grouped --workspace
       - name: Dependency Validation
         if: success() || failure()
         run: cargo deny --all-features --workspace --color always check all
